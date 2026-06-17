@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartCare Hub - Kiosk Thông Minh Bệnh Viện</title>
+  <style>
+    :root {
+      --bg: #edf4fb;
+      --card: #ffffff;
+      --text: #12324b;
+      --muted: #678198;
+      --line: #d8e4f1;
+      --primary: #1262bd;
+      --primary-dark: #0b4ea2;
+      --primary-soft: #e8f2ff;
+      --green: #12834e;
+      --green-soft: #e9f8ef;
+      --red: #d63b3b;
+      --red-soft: #fff0f0;
+      --yellow: #f2a900;
+      --yellow-soft: #fff7e4;
+      --purple: #6838c7;
+      --teal: #1a8095;
+      --shadow: 0 18px 44px rgba(18, 50, 75, 0.12);
+      --radius: 28px;
+      --radius-sm: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(18, 98, 189, 0.16), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(26, 128, 149, 0.12), transparent 28%),
+        linear-gradient(180deg, #f7fbff 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    button, input, select, textarea { font-family: inherit; }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .topbar {
+      min-height: 86px;
+      padding: 16px 22px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-mark {
+      width: 60px;
+      height: 60px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.18);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 900;
+      backdrop-filter: blur(8px);
+    }
+
+    .brand h1 {
+      margin: 0 0 5px;
+      font-size: 31px;
+      line-height: 1;
+    }
+
+    .brand p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 15px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .clock {
+      min-width: 154px;
+      text-align: right;
+      margin-right: 2px;
+    }
+
+    .clock strong {
+      display: block;
+      font-size: 35px;
+      line-height: 1;
+    }
+
+    .clock span {
+      display: block;
+      font-size: 14px;
+      margin-top: 4px;
+      opacity: 0.92;
+    }
+
+    .header-btn {
+      min-height: 48px;
+      min-width: 116px;
+      padding: 11px 15px;
+      border: none;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .header-btn:hover { background: rgba(255,255,255,0.24); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 0.88fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel, .side-panel {
+      background: var(--card);
+      border: 1px solid rgba(18, 98, 189, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-body, .side-body { padding: 22px; }
+
+    .side-panel {
+      position: sticky;
+      top: 18px;
+    }
+
+    .hero {
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 22px;
+      background:
+        radial-gradient(circle at top right, rgba(18, 98, 189, 0.10), transparent 36%),
+        linear-gradient(135deg, #f8fbff 0%, #edf6ff 100%);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .hero-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-icon {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #e1edfb;
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-size: 36px;
+      flex: 0 0 auto;
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      color: var(--primary-dark);
+      font-size: 32px;
+      line-height: 1.12;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .kpi-card {
+      min-width: 190px;
+      padding: 17px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: #fff;
+      text-align: left;
+    }
+
+    .kpi-card span {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .kpi-card strong {
+      display: block;
+      color: var(--primary);
+      font-size: 34px;
+      margin-top: 8px;
+      line-height: 1;
+    }
+
+    .section-title {
+      margin: 4px 0 14px;
+      color: var(--primary-dark);
+      font-size: 13px;
+      line-height: 1.2;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 1.25px;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .menu-card {
+      position: relative;
+      min-height: 224px;
+      border: none;
+      border-radius: 28px;
+      padding: 22px;
+      overflow: hidden;
+      color: #fff;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 16px 30px rgba(18,50,75,0.16);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 38px rgba(18,50,75,0.18);
+    }
+
+    .menu-card.blue { background: linear-gradient(135deg, #2c61bc 0%, #244d9c 100%); }
+    .menu-card.teal { background: linear-gradient(135deg, #278da0 0%, #157184 100%); }
+    .menu-card.purple { background: linear-gradient(135deg, #703bd2 0%, #5822b5 100%); }
+    .menu-card.green { background: linear-gradient(135deg, #1f9658 0%, #137641 100%); }
+
+    .menu-card::after {
+      content: "";
+      position: absolute;
+      right: -46px;
+      bottom: -60px;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.13);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .3px;
+      margin-bottom: 14px;
+    }
+
+    .menu-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.17);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      margin-bottom: 18px;
+    }
+
+    .menu-card h3 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      line-height: 1.1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .menu-card p {
+      position: relative;
+      z-index: 1;
+      max-width: 92%;
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.45;
+      opacity: .96;
+    }
+
+    .menu-arrow {
+      position: absolute;
+      right: 20px;
+      bottom: 20px;
+      z-index: 2;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.20);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      font-weight: 900;
+    }
+
+    .utility-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .utility {
+      min-height: 122px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fff;
+    }
+
+    .utility .uicon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 9px;
+    }
+
+    .utility h4 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--primary-dark);
+    }
+
+    .utility p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .screen-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 15px;
+    }
+
+    .screen-head h2 {
+      margin: 0 0 7px;
+      color: var(--primary-dark);
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .screen-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .stepper {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 0 0 16px;
+    }
+
+    .step {
+      min-height: 42px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #f7faff;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .step span {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #e8eef7;
+      font-size: 12px;
+    }
+
+    .step.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+      border-color: rgba(18,98,189,.25);
+    }
+
+    .step.active span { background: #fff; }
+
+    .step.done {
+      color: var(--green);
+      background: var(--green-soft);
+      border-color: rgba(18,131,78,.22);
+    }
+
+    .step.done span { background: #fff; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .wide-grid {
+      display: grid;
+      grid-template-columns: 1.16fr .84fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: #fff;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .muted { color: var(--muted); line-height: 1.5; }
+
+    .notice {
+      padding: 14px 16px;
+      border-radius: 18px;
+      margin: 0 0 15px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .notice.info { background: var(--primary-soft); color: var(--primary-dark); border-color: #cbdff8; }
+    .notice.success { background: var(--green-soft); color: var(--green); border-color: #bfebd0; }
+    .notice.error { background: var(--red-soft); color: var(--red); border-color: #f2c1c1; }
+    .notice.warning { background: var(--yellow-soft); color: #a86d00; border-color: #f1d28c; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field label {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .field small { color: var(--muted); }
+
+    .field input, .field select, .field textarea {
+      min-height: 56px;
+      border: 1px solid #cdd9e7;
+      border-radius: 16px;
+      padding: 0 15px;
+      font-size: 17px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+    }
+
+    .field textarea {
+      min-height: 96px;
+      padding: 13px 15px;
+      resize: vertical;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: rgba(18,98,189,.65);
+      box-shadow: 0 0 0 4px rgba(18,98,189,.08);
+    }
+
+    .required { color: var(--red); }
+    .full { grid-column: 1 / -1; }
+
+    .scanner-box {
+      min-height: 224px;
+      margin-top: 14px;
+      border: 2px dashed #b5c7df;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(18,98,189,.05), rgba(18,98,189,.015));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-direction: column;
+      gap: 10px;
+      padding: 20px;
+    }
+
+    .scanner-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      display: grid;
+      place-items: center;
+      font-size: 35px;
+    }
+
+    .scan-option-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .scan-option {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 13px;
+      background: #fff;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 12px;
+      align-items: center;
+      transition: border-color .16s ease, background .16s ease;
+    }
+
+    .scan-option:hover {
+      border-color: rgba(18,98,189,.45);
+      background: #f8fbff;
+    }
+
+    .scan-option .scan-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      display: grid;
+      place-items: center;
+      color: var(--primary-dark);
+      font-size: 22px;
+    }
+
+    .scan-option strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .scan-option span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .service-list { display: grid; gap: 14px; margin-top: 14px; }
+
+    .service-item {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #fff;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .service-item h4 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      color: var(--text);
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .amount {
+      text-align: right;
+      color: var(--primary-dark);
+      font-size: 25px;
+      font-weight: 900;
+      white-space: nowrap;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      min-height: 54px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #18a762, var(--green)); color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #ed5a5a, var(--red)); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #f7bd2c, #e49a00); color: #fff; }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--line); }
+    .btn:active { transform: translateY(1px); }
+
+    .action-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 11px;
+    }
+
+    .info-list { display: grid; gap: 11px; margin-top: 13px; }
+
+    .info-row {
+      display: grid;
+      grid-template-columns: 210px 1fr;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #d6e2ef;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    .info-row .label { color: var(--muted); font-weight: 800; }
+    .info-row .value { color: var(--text); font-weight: 900; }
+
+    .summary-stack { display: grid; gap: 14px; }
+
+    .summary-card {
+      border: 1px solid var(--line);
+      background: #f8fbff;
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .summary-card h3, .summary-card h4 {
+      margin: 0 0 10px;
+      color: var(--primary-dark);
+      font-size: 20px;
+    }
+
+    .mini-list { display: grid; gap: 10px; }
+
+    .mini-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .mini-row span:first-child { color: var(--muted); font-weight: 800; }
+    .mini-row span:last-child { color: var(--text); font-weight: 900; }
+
+    .flow-doc { display: grid; gap: 12px; }
+
+    .flow-doc-item {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 13px;
+      background: #fff;
+    }
+
+    .flow-doc-item strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 5px;
+      font-size: 15.5px;
+    }
+
+    .flow-doc-item span {
+      color: var(--muted);
+      display: block;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .keypad {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 13px;
+      background: #fff;
+    }
+
+    .keypad strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      min-height: 48px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 900;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .key.del { background: var(--red-soft); color: var(--red); }
+
+    .qr-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 20px;
+      align-items: center;
+      margin-top: 15px;
+    }
+
+    .qr-box, .mini-qr {
+      background:
+        linear-gradient(90deg, #111 10px, transparent 10px) 0 0 / 22px 22px,
+        linear-gradient(#111 10px, transparent 10px) 0 0 / 22px 22px,
+        linear-gradient(90deg, transparent 13px, #111 13px, #111 16px, transparent 16px) 0 0 / 22px 22px,
+        linear-gradient(transparent 13px, #111 13px, #111 16px, transparent 16px) 0 0 / 22px 22px,
+        #fff;
+      position: relative;
+      border: 10px solid #fff;
+      box-shadow: 0 12px 28px rgba(18,50,75,.13);
+    }
+
+    .qr-box {
+      width: 236px;
+      height: 236px;
+      border-radius: 22px;
+    }
+
+    .mini-qr {
+      width: 160px;
+      height: 160px;
+      border-radius: 18px;
+      justify-self: end;
+      background-size: 16px 16px, 16px 16px, 16px 16px, 16px 16px, auto;
+    }
+
+    .qr-box::before, .qr-box::after, .mini-qr::before, .mini-qr::after {
+      content: "";
+      position: absolute;
+      background: #fff;
+      border: 7px solid #111;
+    }
+
+    .qr-box::before { width: 48px; height: 48px; top: 14px; left: 14px; }
+    .qr-box::after { width: 48px; height: 48px; top: 14px; right: 14px; }
+    .mini-qr::before { width: 34px; height: 34px; top: 9px; left: 9px; border-width: 6px; }
+    .mini-qr::after { width: 34px; height: 34px; top: 9px; right: 9px; border-width: 6px; }
+
+    .qr-corner {
+      position: absolute;
+      background: #fff;
+      border: 7px solid #111;
+    }
+
+    .qr-box .qr-corner { width: 48px; height: 48px; left: 14px; bottom: 14px; }
+    .mini-qr .qr-corner { width: 34px; height: 34px; left: 9px; bottom: 9px; border-width: 6px; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .status-badge.pending { background: var(--yellow-soft); color: #a86d00; }
+    .status-badge.done { background: var(--green-soft); color: var(--green); }
+    .status-badge.none { background: #eef3f8; color: var(--muted); }
+
+    .success-box {
+      border: 1px solid #c6e8d2;
+      border-radius: 26px;
+      padding: 20px;
+      background:
+        radial-gradient(circle at top right, rgba(18,131,78,.10), transparent 32%),
+        linear-gradient(135deg, #fbfffc 0%, #effbf4 100%);
+    }
+
+    .success-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .success-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: var(--green-soft);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-size: 38px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .success-head h2 {
+      margin: 0 0 6px;
+      font-size: 29px;
+      color: var(--green);
+    }
+
+    .ticket-box {
+      border: 2px dashed #b7dbc4;
+      background: #fff;
+      border-radius: 24px;
+      padding: 18px;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .queue-no {
+      margin: 6px 0 13px;
+      color: var(--primary-dark);
+      font-size: 66px;
+      line-height: 1;
+      font-weight: 1000;
+      letter-spacing: 1px;
+    }
+
+    .help-strip {
+      margin-top: 16px;
+      padding: 15px 16px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #fff8e5 0%, #fff1c6 100%);
+      border: 1px solid #f0d687;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 13px;
+      flex-wrap: wrap;
+    }
+
+    .help-strip strong { color: #8d6100; font-size: 17px; }
+    .help-strip span { color: #6f5f31; line-height: 1.45; }
+
+    .small-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1160px) {
+      .main-grid, .content-grid, .wide-grid { grid-template-columns: 1fr; }
+      .side-panel { position: static; }
+      .hero { grid-template-columns: 1fr; }
+      .qr-layout { grid-template-columns: 1fr; }
+      .mini-qr { justify-self: start; }
+    }
+
+    @media (max-width: 780px) {
+      .app-shell { padding: 12px; }
+      .topbar { flex-direction: column; align-items: flex-start; }
+      .top-actions { width: 100%; justify-content: flex-start; }
+      .clock { text-align: left; }
+      .menu-grid, .utility-grid, .form-grid { grid-template-columns: 1fr; }
+      .service-item { grid-template-columns: 1fr; }
+      .amount { text-align: left; }
+      .info-row, .mini-row { grid-template-columns: 1fr; }
+      .ticket-grid { grid-template-columns: 1fr; }
+      .brand h1 { font-size: 26px; }
+      .hero-main { align-items: flex-start; }
+      .hero h2 { font-size: 27px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .no-print, .topbar, .side-panel, .action-row, .screen-head, .stepper, .notice { display: none !important; }
+      .app-shell { max-width: 100%; padding: 0; }
+      .main-grid { display: block; }
+      .panel { box-shadow: none; border: none; }
+      .panel-body { padding: 0; }
+      .success-box { border: none; background: #fff; padding: 0; }
+      .ticket-box { border: 1px dashed #999; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar no-print">
+      <div class="brand">
+        <div class="brand-mark">+</div>
+        <div>
+          <h1>SmartCare Hub</h1>
+          <p>TT Healthchain • Kiosk tiếp đón thông minh bệnh viện</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="clock">
+          <strong id="clockTime">00:00</strong>
+          <span id="clockDate">Thứ Hai, 01/01/2026</span>
+        </div>
+        <button class="header-btn" onclick="goHome()">🏠 Trang chủ</button>
+        <button class="header-btn" onclick="showSupport()">☎ Hỗ trợ</button>
+      </div>
+    </header>
+
+    <main id="app"></main>
+  </div>
+
+  <script>
+    const services = [
+      {
+        id: "noi",
+        name: "Khám Nội tổng quát",
+        clinic: "Phòng khám Nội 02",
+        address: "Tầng 2 - Khu A",
+        eta: "09:40 - 10:00",
+        servicePrice: 200000,
+        bhytCopay: 35000,
+        desc: "Khám tổng quát, tư vấn điều trị các bệnh nội khoa thông thường."
+      },
+      {
+        id: "tim-mach",
+        name: "Khám Tim mạch",
+        clinic: "Phòng Tim mạch 05",
+        address: "Tầng 3 - Khu B",
+        eta: "10:00 - 10:25",
+        servicePrice: 300000,
+        bhytCopay: 50000,
+        desc: "Khám chuyên khoa tim mạch, huyết áp, đau ngực, rối loạn nhịp."
+      },
+      {
+        id: "tai-mui-hong",
+        name: "Khám Tai Mũi Họng",
+        clinic: "Phòng Tai Mũi Họng 03",
+        address: "Tầng 2 - Khu B",
+        eta: "10:15 - 10:35",
+        servicePrice: 180000,
+        bhytCopay: 25000,
+        desc: "Khám tai, mũi, họng, viêm xoang, viêm họng, ù tai."
+      },
+      {
+        id: "da-lieu",
+        name: "Khám Da liễu",
+        clinic: "Phòng Da liễu 01",
+        address: "Tầng 4 - Khu C",
+        eta: "10:30 - 10:50",
+        servicePrice: 250000,
+        bhytCopay: 45000,
+        desc: "Khám bệnh lý da, dị ứng, mụn, viêm da, nấm da."
+      }
+    ];
+
+    const defaultState = {
+      route: "home",
+      flow: null,
+      notice: null,
+      patientName: "Nguyễn Văn A",
+      patientDob: "12/05/1985",
+      patientGender: "Nam",
+      patientId: "079203000123",
+      patientPhone: "0901 234 567",
+      patientMedicalCode: "BN000001",
+      patientBhytCode: "DN4010123456789",
+      scanMethod: "Chưa quét",
+      patientAddress: "Hà Nội",
+      patientContactName: "Nguyễn Thị B",
+      patientContactPhone: "0909 888 777",
+      selectedService: null,
+      paymentAmount: 0,
+      paymentStatus: "Chưa thanh toán",
+      waitingNo: "",
+      roomName: "",
+      roomAddress: "",
+      expectedTime: "",
+      referralNo: "",
+      referralDate: "2026-06-17",
+      referralSource: "Bệnh viện tuyến dưới",
+      referralDiagnosis: "Khám chuyên khoa theo giấy chuyển tuyến",
+      appointmentCode: "",
+      appointmentDate: "2026-06-17"
+    };
+
+    let state = { ...defaultState };
+    let activeInputId = null;
+    const app = document.getElementById("app");
+
+    document.addEventListener("focusin", function(event) {
+      if (event.target && ["INPUT", "TEXTAREA"].includes(event.target.tagName)) {
+        activeInputId = event.target.id;
+      }
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clockTime").textContent = now.toLocaleTimeString("vi-VN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+      const date = now.toLocaleDateString("vi-VN", {
+        weekday: "long",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+      document.getElementById("clockDate").textContent = date.charAt(0).toUpperCase() + date.slice(1);
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function money(value) {
+      return (value || 0).toLocaleString("vi-VN") + " đ";
+    }
+
+    function getValue(id, fallback = "") {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : fallback;
+    }
+
+    function goHome() {
+      state = { ...defaultState };
+      render();
+    }
+
+    function showSupport() {
+      alert("Vui lòng liên hệ nhân viên hỗ trợ gần nhất hoặc hotline nội bộ: 1900 1234");
+    }
+
+    function setNotice(type, message) {
+      state.notice = { type, message };
+    }
+
+    function clearNotice() {
+      state.notice = null;
+    }
+
+    function renderNotice() {
+      if (!state.notice) return "";
+      return `<div class="notice ${state.notice.type}">${state.notice.message}</div>`;
+    }
+
+    function inputKey(value) {
+      const el = document.getElementById(activeInputId);
+      if (!el) {
+        alert("Vui lòng chọn ô cần nhập trước.");
+        return;
+      }
+      if (value === "del") {
+        el.value = el.value.slice(0, -1);
+      } else if (value === "clear") {
+        el.value = "";
+      } else {
+        el.value += value;
+      }
+      el.focus();
+    }
+
+    function randomWaitingNo() {
+      const prefixes = { service: "D", bhyt: "B", referral: "C", revisit: "T" };
+      const prefix = prefixes[state.flow] || "A";
+      return prefix + Math.floor(10 + Math.random() * 89);
+    }
+
+    function flowTitle() {
+      const map = {
+        service: "Khám dịch vụ",
+        bhyt: "Khám BHYT",
+        referral: "Khám có giấy chuyển tuyến",
+        revisit: "Tái khám / khám theo lịch hẹn"
+      };
+      return map[state.flow] || "Chưa chọn";
+    }
+
+    function stepsForFlow() {
+      if (state.flow === "service") return ["Chọn dịch vụ", "Nhập/Quét thông tin", "Xác nhận", "Thanh toán", "Hoàn tất"];
+      if (state.flow === "bhyt") return ["Nhập/Quét CCCD + BHYT", "Kiểm tra BHYT", "Chọn dịch vụ", "Xác nhận", "Thanh toán", "Hoàn tất"];
+      if (state.flow === "referral") return ["Nhập giấy chuyển tuyến", "Kiểm tra API", "Xác nhận", "Cấp STT", "In phiếu"];
+      if (state.flow === "revisit") return ["Nhập lịch hẹn", "Xác thực", "Xác nhận", "Thanh toán", "Hoàn tất"];
+      return [];
+    }
+
+    function stepCurrent(route = state.route) {
+      if (state.flow === "service") {
+        if (route === "service-select") return 0;
+        if (route === "customer-input") return 1;
+        if (route === "confirm-booking") return 2;
+        if (route === "payment") return 3;
+        if (route === "success") return 4;
+      }
+      if (state.flow === "bhyt") {
+        if (route === "customer-input") return 0;
+        if (route === "service-select") return 2;
+        if (route === "confirm-booking") return 3;
+        if (route === "payment") return 4;
+        if (route === "success") return 5;
+      }
+      if (state.flow === "referral") {
+        if (route === "referral-input") return 0;
+        if (route === "referral-confirm") return 2;
+        if (route === "success") return 4;
+      }
+      if (state.flow === "revisit") {
+        if (route === "revisit-input") return 0;
+        if (route === "revisit-confirm") return 2;
+        if (route === "payment") return 3;
+        if (route === "success") return 4;
+      }
+      return 0;
+    }
+
+    function renderStepper() {
+      const steps = stepsForFlow();
+      const current = stepCurrent();
+      if (!steps.length) return "";
+      return `
+        <div class="stepper no-print">
+          ${steps.map((step, index) => {
+            const cls = index < current ? "done" : index === current ? "active" : "";
+            const icon = index < current ? "✓" : index + 1;
+            return `<div class="step ${cls}"><span>${icon}</span>${step}</div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function startFlow(flow) {
+      state = { ...defaultState, flow };
+      clearNotice();
+
+      if (flow === "service") state.route = "service-select";
+      if (flow === "bhyt") state.route = "customer-input";
+      if (flow === "referral") state.route = "referral-input";
+      if (flow === "revisit") state.route = "revisit-input";
+
+      render();
+    }
+
+    function chooseService(serviceId) {
+      const service = services.find(item => item.id === serviceId);
+      state.selectedService = service;
+      state.roomName = service.clinic;
+      state.roomAddress = service.address;
+      state.expectedTime = service.eta;
+
+      if (state.flow === "service") {
+        state.paymentAmount = service.servicePrice;
+        state.route = "customer-input";
+      }
+
+      if (state.flow === "bhyt") {
+        state.paymentAmount = service.bhytCopay;
+        state.route = "confirm-booking";
+      }
+
+      clearNotice();
+      render();
+    }
+
+    function saveCustomerInfo() {
+      state.patientName = getValue("patientName", state.patientName);
+      state.patientDob = getValue("patientDob", state.patientDob);
+      state.patientGender = getValue("patientGender", state.patientGender);
+      state.patientId = getValue("patientId", state.patientId);
+      state.patientPhone = getValue("patientPhone", state.patientPhone);
+      state.patientMedicalCode = getValue("patientMedicalCode", state.patientMedicalCode);
+      state.patientBhytCode = getValue("patientBhytCode", state.patientBhytCode);
+      state.patientAddress = getValue("patientAddress", state.patientAddress);
+      state.patientContactName = getValue("patientContactName", state.patientContactName);
+      state.patientContactPhone = getValue("patientContactPhone", state.patientContactPhone);
+    }
+
+    function validateCustomerRequired(requireBhyt = false) {
+      if (!state.patientName || !state.patientDob || !state.patientId) {
+        setNotice("error", "Vui lòng nhập đủ Họ tên, Ngày sinh và Số CCCD trước khi tiếp tục.");
+        render();
+        return false;
+      }
+      if (requireBhyt && !state.patientBhytCode) {
+        setNotice("error", "Vui lòng nhập hoặc quét mã thẻ BHYT để hệ thống kiểm tra tính hợp lệ.");
+        render();
+        return false;
+      }
+      return true;
+    }
+
+    function fakeScanCustomer() {
+      state.patientName = "Nguyễn Văn A";
+      state.patientDob = "12/05/1985";
+      state.patientGender = "Nam";
+      state.patientId = "079203000123";
+      state.patientPhone = "0901 234 567";
+      state.patientMedicalCode = "BN000001";
+      state.patientBhytCode = "DN4010123456789";
+      state.scanMethod = "CCCD gắn chip";
+      setNotice("success", "Đã giả lập quét CCCD thành công. Thông tin đã được điền tự động.");
+      render();
+    }
+
+    function fakeScanVNeID() {
+      state.patientName = "Nguyễn Văn A";
+      state.patientDob = "12/05/1985";
+      state.patientGender = "Nam";
+      state.patientId = "079203000123";
+      state.patientPhone = "0901 234 567";
+      state.patientMedicalCode = "BN000001";
+      state.patientBhytCode = "DN4010123456789";
+      state.scanMethod = "QR VNeID";
+      setNotice("success", "Đã giả lập quét QR VNeID thành công. Hệ thống đã lấy thông tin định danh từ QR VNeID.");
+      render();
+    }
+
+    function fakeScanBHYT() {
+      state.patientName = "Nguyễn Văn A";
+      state.patientDob = "12/05/1985";
+      state.patientGender = "Nam";
+      state.patientId = "079203000123";
+      state.patientPhone = "0901 234 567";
+      state.patientMedicalCode = "BN000001";
+      state.patientBhytCode = "DN4010123456789";
+      state.scanMethod = "Thẻ BHYT";
+      setNotice("success", "Đã giả lập quét thẻ BHYT thành công. Vui lòng bấm API trả về BHYT hợp lệ để tiếp tục.");
+      render();
+    }
+
+    function continueAfterCustomerInput() {
+      saveCustomerInfo();
+      if (!validateCustomerRequired(false)) return;
+      clearNotice();
+      state.route = "confirm-booking";
+      render();
+    }
+
+    function validateBhyt(valid) {
+      saveCustomerInfo();
+      if (!validateCustomerRequired(true)) return;
+
+      if (!valid) {
+        setNotice("error", "BHYT không hợp lệ, đã hết hạn hoặc thông tin CCCD không khớp. Vui lòng kiểm tra lại hoặc liên hệ quầy hỗ trợ.");
+        render();
+        return;
+      }
+
+      setNotice("success", "Backend trả về: BHYT hợp lệ. Vui lòng chọn dịch vụ khám để tiếp tục.");
+      state.route = "service-select";
+      render();
+    }
+
+    function saveReferralInfo() {
+      state.referralNo = getValue("referralNo", state.referralNo);
+      state.referralDate = getValue("referralDate", state.referralDate);
+      state.referralSource = getValue("referralSource", state.referralSource);
+      state.referralDiagnosis = getValue("referralDiagnosis", state.referralDiagnosis);
+      saveCustomerInfo();
+    }
+
+    function validateReferral(valid) {
+      saveReferralInfo();
+      if (!state.referralNo || !state.referralDate || !state.patientName || !state.patientDob) {
+        setNotice("error", "Vui lòng nhập đủ số giấy chuyển tuyến, ngày chuyển tuyến, họ tên và ngày sinh.");
+        render();
+        return;
+      }
+
+      if (!valid) {
+        setNotice("error", "API kiểm tra: Giấy chuyển tuyến không hợp lệ / hết hiệu lực / không tìm thấy trên hệ thống. Luồng dừng tại đây.");
+        render();
+        return;
+      }
+
+      state.selectedService = {
+        name: "Khám theo giấy chuyển tuyến",
+        clinic: "Phòng tiếp nhận BHYT 01",
+        address: "Tầng 1 - Khu B",
+        eta: "09:50 - 10:10"
+      };
+      state.roomName = state.selectedService.clinic;
+      state.roomAddress = state.selectedService.address;
+      state.expectedTime = state.selectedService.eta;
+      state.paymentAmount = 0;
+      setNotice("success", "API kiểm tra: Giấy chuyển tuyến hợp lệ. Vui lòng xác nhận để cấp số thứ tự chờ khám.");
+      state.route = "referral-confirm";
+      render();
+    }
+
+    function saveRevisitInfo() {
+      state.appointmentCode = getValue("appointmentCode", state.appointmentCode);
+      state.appointmentDate = getValue("appointmentDate", state.appointmentDate);
+      saveCustomerInfo();
+    }
+
+    function validateRevisit(valid) {
+      saveRevisitInfo();
+      if (!state.appointmentCode || !state.appointmentDate) {
+        setNotice("error", "Vui lòng nhập mã lịch hẹn và ngày hẹn khám để xác thực.");
+        render();
+        return;
+      }
+
+      if (!valid) {
+        setNotice("error", "API xác thực: Không tìm thấy lịch hẹn hoặc thông tin không khớp. Vui lòng kiểm tra lại.");
+        render();
+        return;
+      }
+
+      state.selectedService = {
+        name: "Tái khám chuyên khoa Tim mạch",
+        clinic: "Phòng Tim mạch 05",
+        address: "Tầng 3 - Khu B",
+        eta: "10:20 - 10:40"
+      };
+      state.roomName = state.selectedService.clinic;
+      state.roomAddress = state.selectedService.address;
+      state.expectedTime = state.selectedService.eta;
+      state.paymentAmount = 50000;
+      setNotice("success", "API xác thực: Lịch hẹn tái khám hợp lệ. Vui lòng xác nhận thông tin.");
+      state.route = "revisit-confirm";
+      render();
+    }
+
+    function proceedAfterConfirm() {
+      clearNotice();
+      if (state.paymentAmount > 0) {
+        state.route = "payment";
+      } else {
+        completeBooking(false);
+      }
+      render();
+    }
+
+    function completeBooking(paid = true) {
+      state.paymentStatus = state.paymentAmount > 0
+        ? paid ? "Đã thanh toán" : "Chưa thanh toán"
+        : "Không phát sinh";
+      state.waitingNo = randomWaitingNo();
+      state.route = "success";
+      render();
+    }
+
+    function simulatePaymentSuccess() {
+      setNotice("success", "Hệ thống đã tự động kiểm tra và xác nhận thanh toán thành công.");
+      completeBooking(true);
+    }
+
+    function summaryPanel() {
+      return `
+        <div class="summary-stack">
+          <div class="summary-card">
+            <h3>Thông tin hiện tại</h3>
+            <div class="mini-list">
+              <div class="mini-row"><span>Loại khám</span><span>${flowTitle()}</span></div>
+              <div class="mini-row"><span>Họ tên</span><span>${state.patientName || "-"}</span></div>
+              <div class="mini-row"><span>CCCD</span><span>${state.patientId || "-"}</span></div>
+              <div class="mini-row"><span>Nguồn quét</span><span>${state.scanMethod || "Chưa quét"}</span></div>
+              <div class="mini-row"><span>Mã y tế</span><span>${state.patientMedicalCode || "-"}</span></div>
+              <div class="mini-row"><span>BHYT</span><span>${state.flow === "bhyt" ? state.patientBhytCode || "-" : "-"}</span></div>
+              <div class="mini-row"><span>Dịch vụ</span><span>${state.selectedService?.name || "-"}</span></div>
+              <div class="mini-row"><span>Phòng</span><span>${state.roomName || "-"}</span></div>
+              <div class="mini-row"><span>Thanh toán</span><span>${state.paymentAmount > 0 ? money(state.paymentAmount) : "Không phát sinh"}</span></div>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <h4>Ghi chú UI kiosk</h4>
+            <div class="flow-doc">
+              <div class="flow-doc-item">
+                <strong>Ưu tiên quét CCCD</strong>
+                <span>Nhập tay chỉ là phương án dự phòng khi scanner lỗi hoặc CCCD/QR VNeID không đọc được.</span>
+              </div>
+              <div class="flow-doc-item">
+                <strong>1 màn hình = 1 nhiệm vụ</strong>
+                <span>Không nhồi quá nhiều hành động trong một màn để người lớn tuổi dễ dùng.</span>
+              </div>
+              <div class="flow-doc-item">
+                <strong>Cần bàn phím ảo</strong>
+                <span>Khi nhập CCCD, SĐT, mã lịch hẹn, kiosk nên bật bàn phím số lớn.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-strip">
+            <div>
+              <strong>Cần hỗ trợ?</strong><br />
+              <span>Nhấn hỗ trợ hoặc liên hệ nhân viên trực kiosk.</span>
+            </div>
+            <button class="btn btn-warning" onclick="showSupport()">Gọi hỗ trợ</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function keypadHtml() {
+      return `
+        <div class="keypad no-print">
+          <strong>Bàn phím số nhanh</strong>
+          <div class="keys">
+            ${[1,2,3,4,5,6,7,8,9,0].map(n => `<button class="key" onclick="inputKey('${n}')">${n}</button>`).join("")}
+            <button class="key" onclick="inputKey('/')">/</button>
+            <button class="key" onclick="inputKey('-')">-</button>
+            <button class="key del" onclick="inputKey('del')">⌫</button>
+            <button class="key del" onclick="inputKey('clear')">Xóa</button>
+          </div>
+          <div class="small-note">Chọn ô nhập CCCD, SĐT, ngày sinh hoặc mã lịch hẹn rồi bấm phím.</div>
+        </div>
+      `;
+    }
+
+    function customerFieldsHtml(includeBhyt = false) {
+      return `
+        <div class="form-grid">
+          <div class="field">
+            <label>Họ và tên <span class="required">*</span></label>
+            <input id="patientName" value="${state.patientName || ""}" placeholder="Nhập họ và tên" />
+          </div>
+          <div class="field">
+            <label>Ngày sinh <span class="required">*</span></label>
+            <input id="patientDob" value="${state.patientDob || ""}" placeholder="VD: 12/05/1985" />
+          </div>
+          <div class="field">
+            <label>Giới tính</label>
+            <select id="patientGender">
+              <option ${state.patientGender === "Nam" ? "selected" : ""}>Nam</option>
+              <option ${state.patientGender === "Nữ" ? "selected" : ""}>Nữ</option>
+              <option ${state.patientGender === "Khác" ? "selected" : ""}>Khác</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Số CCCD <span class="required">*</span></label>
+            <input id="patientId" value="${state.patientId || ""}" placeholder="Nhập số CCCD" />
+          </div>
+          <div class="field">
+            <label>Số điện thoại</label>
+            <input id="patientPhone" value="${state.patientPhone || ""}" placeholder="Nhập số điện thoại" />
+          </div>
+          <div class="field">
+            <label>Mã y tế nếu có</label>
+            <input id="patientMedicalCode" value="${state.patientMedicalCode || ""}" placeholder="VD: BN000001" />
+          </div>
+          ${includeBhyt ? `
+            <div class="field full">
+              <label>Mã thẻ BHYT <span class="required">*</span></label>
+              <input id="patientBhytCode" value="${state.patientBhytCode || ""}" placeholder="Nhập hoặc quét mã thẻ BHYT" />
+            </div>
+          ` : `<input type="hidden" id="patientBhytCode" value="${state.patientBhytCode || ""}" />`}
+          <div class="field full">
+            <label>Địa chỉ</label>
+            <input id="patientAddress" value="${state.patientAddress || ""}" placeholder="Nhập địa chỉ" />
+          </div>
+          <div class="field">
+            <label>Người liên hệ khi cần</label>
+            <input id="patientContactName" value="${state.patientContactName || ""}" placeholder="Họ tên người liên hệ" />
+          </div>
+          <div class="field">
+            <label>SĐT người liên hệ</label>
+            <input id="patientContactPhone" value="${state.patientContactPhone || ""}" placeholder="SĐT người liên hệ" />
+          </div>
+        </div>
+      `;
+    }
+
+    function homeView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="hero">
+                <div class="hero-main">
+                  <div class="hero-icon">❤️</div>
+                  <div>
+                    <h2>Xin chào quý khách</h2>
+                    <p>Vui lòng chọn loại đăng ký khám. Kiosk hỗ trợ quét CCCD, quét QR VNeID, nhập thông tin, thanh toán QR và in phiếu chờ khám.</p>
+                  </div>
+                </div>
+                <div class="kpi-card">
+                  <span>Đã tiếp nhận hôm nay</span>
+                  <strong>128</strong>
+                </div>
+              </div>
+
+              <div class="section-title">Đăng ký khám</div>
+              <div class="menu-grid">
+                <button class="menu-card blue" onclick="startFlow('service')">
+                  <div class="tag">KHÔNG BHYT</div>
+                  <div class="menu-icon">🧾</div>
+                  <h3>Khám dịch vụ</h3>
+                  <p>Chọn dịch vụ, nhập/quét thông tin khách, xác nhận, thanh toán QR nếu có và in phiếu.</p>
+                  <div class="menu-arrow">›</div>
+                </button>
+
+                <button class="menu-card teal" onclick="startFlow('bhyt')">
+                  <div class="tag">BẢO HIỂM Y TẾ</div>
+                  <div class="menu-icon">🪪</div>
+                  <h3>Khám BHYT</h3>
+                  <p>Nhập/quét CCCD, QR VNeID hoặc BHYT; backend kiểm tra hợp lệ, chọn dịch vụ, thanh toán nếu có.</p>
+                  <div class="menu-arrow">›</div>
+                </button>
+
+                <button class="menu-card purple" onclick="startFlow('referral')">
+                  <div class="tag">CHUYỂN TUYẾN</div>
+                  <div class="menu-icon">📄</div>
+                  <h3>Giấy chuyển tuyến</h3>
+                  <p>Nhập số giấy chuyển tuyến, ngày chuyển, thông tin khách và gọi API kiểm tra.</p>
+                  <div class="menu-arrow">›</div>
+                </button>
+
+                <button class="menu-card green" onclick="startFlow('revisit')">
+                  <div class="tag">LỊCH HẸN</div>
+                  <div class="menu-icon">📅</div>
+                  <h3>Tái khám</h3>
+                  <p>Nhập mã lịch hẹn hoặc CCCD, xác thực lịch hẹn, thanh toán nếu có và in phiếu.</p>
+                  <div class="menu-arrow">›</div>
+                </button>
+              </div>
+
+              <div class="section-title" style="margin-top:18px">Tiện ích khác</div>
+              <div class="utility-grid">
+                <div class="utility">
+                  <div class="uicon">🔎</div>
+                  <h4>Quét QR VNeID</h4>
+                  <p>Hỗ trợ đọc QR VNeID để lấy nhanh thông tin định danh khách hàng.</p>
+                </div>
+                <div class="utility">
+                  <div class="uicon">🖨️</div>
+                  <h4>In lại phiếu</h4>
+                  <p>Hỗ trợ in lại phiếu chờ khám hoặc phiếu đặt lịch khi cần.</p>
+                </div>
+                <div class="utility">
+                  <div class="uicon">☎️</div>
+                  <h4>Gọi hỗ trợ</h4>
+                  <p>Luôn có nút hỗ trợ để khách dễ thao tác tại kiosk.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-panel no-print">
+            <div class="side-body">
+              <div class="summary-card">
+                <h3>Luồng đăng ký khám</h3>
+                <div class="flow-doc">
+                  <div class="flow-doc-item"><strong>1. Khám dịch vụ</strong><span>Chọn dịch vụ → nhập/quét khách → xác nhận → QR thanh toán → kết quả → in phiếu.</span></div>
+                  <div class="flow-doc-item"><strong>2. Khám BHYT</strong><span>Nhập/quét CCCD + BHYT → API kiểm tra → chọn dịch vụ → thanh toán nếu có → in phiếu.</span></div>
+                  <div class="flow-doc-item"><strong>3. Giấy chuyển tuyến</strong><span>Nhập số giấy + ngày chuyển + thông tin khách → API kiểm tra → cấp STT → in phiếu.</span></div>
+                  <div class="flow-doc-item"><strong>4. Tái khám</strong><span>Nhập mã lịch hẹn + ngày hẹn hoặc CCCD → xác thực → thanh toán nếu có → in phiếu.</span></div>
+                </div>
+              </div>
+
+              <div class="help-strip">
+                <div>
+                  <strong>Thiết kế hợp lý</strong><br />
+                  <span>Mỗi màn chỉ làm một nhiệm vụ, nút to, chữ rõ, có hỗ trợ nhập tay.</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function serviceSelectView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>${state.flow === "bhyt" ? "Chọn dịch vụ khám BHYT" : "Chọn dịch vụ khám"}</h2>
+                  <p>${state.flow === "bhyt" ? "BHYT đã được xác thực. Vui lòng chọn dịch vụ/chuyên khoa cần khám." : "Vui lòng chọn dịch vụ trước, sau đó nhập hoặc quét thông tin khách."}</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="service-list">
+                ${services.map(service => `
+                  <div class="service-item">
+                    <div>
+                      <h4>${service.name}</h4>
+                      <div class="pill-row">
+                        <span class="pill">${service.clinic}</span>
+                        <span class="pill">${service.address}</span>
+                        <span class="pill">Dự kiến ${service.eta}</span>
+                      </div>
+                      <div class="muted">${service.desc}</div>
+                    </div>
+                    <div>
+                      <div class="amount">${state.flow === "bhyt" ? money(service.bhytCopay) : money(service.servicePrice)}</div>
+                      <button class="btn btn-primary" onclick="chooseService('${service.id}')">Chọn dịch vụ</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-outline" onclick="goHome()">Quay lại trang chủ</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-panel no-print">
+            <div class="side-body">${summaryPanel()}</div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function customerInputView() {
+      const isBhyt = state.flow === "bhyt";
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>${isBhyt ? "Nhập / quét thông tin khám BHYT" : "Nhập / quét thông tin khách"}</h2>
+                  <p>${isBhyt ? "Khách nhập hoặc quét CCCD, mã BHYT để backend kiểm tra tính hợp lệ." : "Khách có thể quét CCCD hoặc nhập tay thông tin nếu scanner không đọc được."}</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="wide-grid">
+                <div class="card">
+                  <h3>Thông tin khách hàng</h3>
+                  ${customerFieldsHtml(isBhyt)}
+
+                  <div class="action-row">
+                    ${isBhyt ? `
+                      <button class="btn btn-success" onclick="validateBhyt(true)">API trả về BHYT hợp lệ</button>
+                      <button class="btn btn-danger" onclick="validateBhyt(false)">API trả về không hợp lệ</button>
+                    ` : `
+                      <button class="btn btn-primary" onclick="continueAfterCustomerInput()">Tiếp tục xác nhận đặt khám</button>
+                    `}
+                    <button class="btn btn-outline" onclick="${isBhyt ? "goHome()" : "state.route='service-select'; render();"}">Quay lại</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="card">
+                    <h3>Quét CCCD / QR VNeID / BHYT</h3>
+                    <p class="muted">Ưu tiên quét để giảm thời gian nhập liệu. Khách có thể dùng CCCD gắn chip, QR VNeID hoặc thẻ BHYT.</p>
+                    <div class="scanner-box">
+                      <div class="scanner-icon">${isBhyt ? "🪪" : "📷"}</div>
+                      <strong>${isBhyt ? "Quét CCCD, QR VNeID hoặc thẻ BHYT" : "Quét CCCD hoặc QR VNeID"}</strong>
+                      <span class="muted">Demo này sẽ giả lập điền sẵn thông tin sau khi quét.</span>
+                    </div>
+
+                    <div class="scan-option-grid">
+                      <button class="scan-option" onclick="fakeScanCustomer()">
+                        <div class="scan-icon">🪪</div>
+                        <div><strong>Quét CCCD gắn chip</strong><span>Lấy họ tên, ngày sinh, CCCD, mã định danh.</span></div>
+                      </button>
+                      <button class="scan-option" onclick="fakeScanVNeID()">
+                        <div class="scan-icon">📱</div>
+                        <div><strong>Quét QR VNeID</strong><span>Lấy thông tin định danh từ QR trong ứng dụng VNeID.</span></div>
+                      </button>
+                      ${isBhyt ? `
+                        <button class="scan-option" onclick="fakeScanBHYT()">
+                          <div class="scan-icon">🏥</div>
+                          <div><strong>Quét thẻ BHYT</strong><span>Lấy mã thẻ BHYT để backend kiểm tra hiệu lực.</span></div>
+                        </button>
+                      ` : ""}
+                    </div>
+                  </div>
+                  ${keypadHtml()}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-panel no-print">
+            <div class="side-body">${summaryPanel()}</div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function referralInputView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>Khám có giấy chuyển tuyến</h2>
+                  <p>Nhập số giấy chuyển tuyến, ngày chuyển tuyến và thông tin người bệnh để gọi API kiểm tra.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="wide-grid">
+                <div class="card">
+                  <h3>Thông tin giấy chuyển tuyến</h3>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Số giấy chuyển tuyến <span class="required">*</span></label>
+                      <input id="referralNo" value="${state.referralNo || "GT123456"}" placeholder="VD: GT123456" />
+                    </div>
+                    <div class="field">
+                      <label>Ngày chuyển tuyến <span class="required">*</span></label>
+                      <input id="referralDate" type="date" value="${state.referralDate || "2026-06-17"}" />
+                    </div>
+                    <div class="field full">
+                      <label>Nơi chuyển</label>
+                      <input id="referralSource" value="${state.referralSource || ""}" placeholder="Nhập nơi chuyển tuyến" />
+                    </div>
+                    <div class="field full">
+                      <label>Chẩn đoán / ghi chú nếu có</label>
+                      <textarea id="referralDiagnosis">${state.referralDiagnosis || ""}</textarea>
+                    </div>
+                  </div>
+
+                  <h3 style="margin-top:18px">Thông tin người bệnh</h3>
+                  ${customerFieldsHtml(false)}
+
+                  <div class="action-row">
+                    <button class="btn btn-success" onclick="validateReferral(true)">API trả về hợp lệ</button>
+                    <button class="btn btn-danger" onclick="validateReferral(false)">API trả về không hợp lệ</button>
+                    <button class="btn btn-outline" onclick="goHome()">Quay lại</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="card">
+                    <h3>Logic xử lý</h3>
+                    <div class="info-list">
+                      <div class="info-row"><div class="label">Nếu không hợp lệ</div><div class="value">Thông báo lỗi và dừng luồng</div></div>
+                      <div class="info-row"><div class="label">Nếu hợp lệ</div><div class="value">Hiển thị thông tin phiếu chuyển, cho xác nhận</div></div>
+                      <div class="info-row"><div class="label">Sau xác nhận</div><div class="value">Cấp số thứ tự và in phiếu chờ khám</div></div>
+                    </div>
+                  </div>
+                  ${keypadHtml()}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function referralConfirmView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>Xác nhận giấy chuyển tuyến</h2>
+                  <p>Thông tin giấy chuyển tuyến hợp lệ. Bấm xác nhận để cấp STT chờ khám.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="content-grid">
+                <div class="card">
+                  <h3>Thông tin phiếu chuyển</h3>
+                  <div class="info-list">
+                    <div class="info-row"><div class="label">Số phiếu chuyển</div><div class="value">${state.referralNo}</div></div>
+                    <div class="info-row"><div class="label">Ngày chuyển</div><div class="value">${state.referralDate}</div></div>
+                    <div class="info-row"><div class="label">Nơi chuyển</div><div class="value">${state.referralSource}</div></div>
+                    <div class="info-row"><div class="label">Chẩn đoán</div><div class="value">${state.referralDiagnosis}</div></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <h3>Thông tin tiếp nhận</h3>
+                  <div class="info-list">
+                    <div class="info-row"><div class="label">Người bệnh</div><div class="value">${state.patientName}</div></div>
+                    <div class="info-row"><div class="label">Ngày sinh</div><div class="value">${state.patientDob}</div></div>
+                    <div class="info-row"><div class="label">Dịch vụ</div><div class="value">${state.selectedService.name}</div></div>
+                    <div class="info-row"><div class="label">Phòng khám</div><div class="value">${state.roomName}</div></div>
+                    <div class="info-row"><div class="label">Thanh toán</div><div class="value">Không phát sinh</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-primary" onclick="proceedAfterConfirm()">Xác nhận và cấp STT</button>
+                <button class="btn btn-outline" onclick="state.route='referral-input'; render();">Quay lại</button>
+              </div>
+            </div>
+          </section>
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function revisitInputView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>Tái khám / khám theo lịch hẹn</h2>
+                  <p>Nhập mã lịch hẹn, ngày hẹn khám hoặc thông tin CCCD để backend xác thực lịch hẹn.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="wide-grid">
+                <div class="card">
+                  <h3>Thông tin lịch hẹn</h3>
+                  <div class="form-grid">
+                    <div class="field">
+                      <label>Mã lịch hẹn <span class="required">*</span></label>
+                      <input id="appointmentCode" value="${state.appointmentCode || "LH2026061701"}" placeholder="VD: LH2026061701" />
+                    </div>
+                    <div class="field">
+                      <label>Ngày hẹn khám <span class="required">*</span></label>
+                      <input id="appointmentDate" type="date" value="${state.appointmentDate || "2026-06-17"}" />
+                    </div>
+                  </div>
+
+                  <h3 style="margin-top:18px">Thông tin khách hàng</h3>
+                  ${customerFieldsHtml(false)}
+
+                  <div class="action-row">
+                    <button class="btn btn-success" onclick="validateRevisit(true)">API xác thực thành công</button>
+                    <button class="btn btn-danger" onclick="validateRevisit(false)">API xác thực thất bại</button>
+                    <button class="btn btn-outline" onclick="goHome()">Quay lại</button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="card">
+                    <h3>Logic tái khám</h3>
+                    <div class="info-list">
+                      <div class="info-row"><div class="label">Đầu vào</div><div class="value">Mã lịch hẹn + ngày hẹn hoặc CCCD/mã y tế</div></div>
+                      <div class="info-row"><div class="label">Nếu thất bại</div><div class="value">Thông báo không tìm thấy lịch hẹn</div></div>
+                      <div class="info-row"><div class="label">Nếu thành công</div><div class="value">Hiển thị thông tin lịch hẹn, xác nhận và thanh toán nếu có</div></div>
+                    </div>
+                  </div>
+                  ${keypadHtml()}
+                </div>
+              </div>
+            </div>
+          </section>
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function revisitConfirmView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>Xác nhận lịch hẹn tái khám</h2>
+                  <p>Lịch hẹn hợp lệ. Vui lòng kiểm tra thông tin trước khi thanh toán.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="content-grid">
+                <div class="card">
+                  <h3>Thông tin lịch hẹn</h3>
+                  <div class="info-list">
+                    <div class="info-row"><div class="label">Mã lịch hẹn</div><div class="value">${state.appointmentCode}</div></div>
+                    <div class="info-row"><div class="label">Ngày hẹn khám</div><div class="value">${state.appointmentDate}</div></div>
+                    <div class="info-row"><div class="label">Dịch vụ</div><div class="value">${state.selectedService.name}</div></div>
+                    <div class="info-row"><div class="label">Phòng khám</div><div class="value">${state.roomName}</div></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <h3>Thông tin khách</h3>
+                  <div class="info-list">
+                    <div class="info-row"><div class="label">Họ tên</div><div class="value">${state.patientName}</div></div>
+                    <div class="info-row"><div class="label">Ngày sinh</div><div class="value">${state.patientDob}</div></div>
+                    <div class="info-row"><div class="label">CCCD</div><div class="value">${state.patientId}</div></div>
+                    <div class="info-row"><div class="label">Phí cần thanh toán</div><div class="value">${money(state.paymentAmount)}</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-primary" onclick="proceedAfterConfirm()">Xác nhận và tiếp tục</button>
+                <button class="btn btn-outline" onclick="state.route='revisit-input'; render();">Quay lại</button>
+              </div>
+            </div>
+          </section>
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function confirmBookingView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>Xác nhận thông tin đặt khám</h2>
+                  <p>Vui lòng kiểm tra lại thông tin khách hàng, dịch vụ, phòng khám và phí thanh toán.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="content-grid">
+                <div class="card">
+                  <h3>Thông tin khách hàng</h3>
+                  <div class="info-list">
+                    <div class="info-row"><div class="label">Họ và tên</div><div class="value">${state.patientName}</div></div>
+                    <div class="info-row"><div class="label">Ngày sinh</div><div class="value">${state.patientDob}</div></div>
+                    <div class="info-row"><div class="label">Giới tính</div><div class="value">${state.patientGender}</div></div>
+                    <div class="info-row"><div class="label">CCCD</div><div class="value">${state.patientId}</div></div>
+                    <div class="info-row"><div class="label">Nguồn quét</div><div class="value">${state.scanMethod || "Chưa quét"}</div></div>
+                    <div class="info-row"><div class="label">SĐT</div><div class="value">${state.patientPhone || "-"}</div></div>
+                    <div class="info-row"><div class="label">Mã y tế</div><div class="value">${state.patientMedicalCode || "-"}</div></div>
+                    ${state.flow === "bhyt" ? `<div class="info-row"><div class="label">Mã BHYT</div><div class="value">${state.patientBhytCode}</div></div>` : ""}
+                  </div>
+                </div>
+                <div class="card">
+                  <h3>Thông tin đặt khám</h3>
+                  <div class="info-list">
+                    <div class="info-row"><div class="label">Loại khám</div><div class="value">${flowTitle()}</div></div>
+                    <div class="info-row"><div class="label">Dịch vụ</div><div class="value">${state.selectedService?.name || "-"}</div></div>
+                    <div class="info-row"><div class="label">Phòng khám</div><div class="value">${state.roomName || "-"}</div></div>
+                    <div class="info-row"><div class="label">Địa chỉ</div><div class="value">${state.roomAddress || "-"}</div></div>
+                    <div class="info-row"><div class="label">Thời gian dự kiến</div><div class="value">${state.expectedTime || "-"}</div></div>
+                    <div class="info-row"><div class="label">Phí cần thanh toán</div><div class="value">${state.paymentAmount > 0 ? money(state.paymentAmount) : "Không phát sinh"}</div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row">
+                <button class="btn btn-primary" onclick="proceedAfterConfirm()">Xác nhận đặt khám</button>
+                <button class="btn btn-outline" onclick="state.route='${state.flow === "bhyt" ? "service-select" : "customer-input"}'; render();">Quay lại</button>
+              </div>
+            </div>
+          </section>
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function paymentView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head">
+                <div>
+                  <h2>Thanh toán QR</h2>
+                  <p>Khách quét QR để thanh toán. Hệ thống tự động kiểm tra giao dịch thành công.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="card">
+                <h3>Thông tin thanh toán</h3>
+                <div class="qr-layout">
+                  <div class="qr-box"><div class="qr-corner"></div></div>
+                  <div>
+                    <div class="info-list">
+                      <div class="info-row"><div class="label">Người bệnh</div><div class="value">${state.patientName}</div></div>
+                      <div class="info-row"><div class="label">Dịch vụ</div><div class="value">${state.selectedService?.name || "-"}</div></div>
+                      <div class="info-row"><div class="label">Số tiền</div><div class="value">${money(state.paymentAmount)}</div></div>
+                      <div class="info-row"><div class="label">Nội dung</div><div class="value">KIOSK ${state.patientId}</div></div>
+                    </div>
+                    <div class="status-badge pending">⏳ Đang chờ thanh toán</div>
+                    <div class="action-row">
+                      <button class="btn btn-success" onclick="simulatePaymentSuccess()">Giả lập thanh toán thành công</button>
+                      <button class="btn btn-outline" onclick="completeBooking(false)">Bỏ qua trong demo</button>
+                    </div>
+                    <div class="small-note">Thực tế có thể dùng polling hoặc websocket để kiểm tra trạng thái thanh toán rồi tự chuyển màn hình.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function paymentBadge() {
+      if (state.paymentStatus === "Đã thanh toán") return `<div class="status-badge done">✓ Đã thanh toán</div>`;
+      if (state.paymentStatus === "Không phát sinh") return `<div class="status-badge none">Không phát sinh thanh toán</div>`;
+      return `<div class="status-badge pending">${state.paymentStatus}</div>`;
+    }
+
+    function successView() {
+      return `
+        <div class="main-grid">
+          <section class="panel">
+            <div class="panel-body">
+              <div class="screen-head no-print">
+                <div>
+                  <h2>Kết quả đặt khám</h2>
+                  <p>Đặt khám thành công. Vui lòng in phiếu và di chuyển đến phòng khám.</p>
+                </div>
+              </div>
+              ${renderNotice()}
+              ${renderStepper()}
+
+              <div class="success-box" id="printArea">
+                <div class="success-head">
+                  <div class="success-icon">✓</div>
+                  <div>
+                    <h2>Đặt khám thành công</h2>
+                    <div class="muted">Phiếu chờ khám đã sẵn sàng. Vui lòng in phiếu tại kiosk.</div>
+                  </div>
+                </div>
+
+                <div class="ticket-box">
+                  <div class="ticket-grid">
+                    <div>
+                      <div class="section-title" style="margin-top:0">Số thứ tự chờ khám</div>
+                      <div class="queue-no">${state.waitingNo || "A01"}</div>
+                      <div class="info-list">
+                        <div class="info-row"><div class="label">Họ và tên</div><div class="value">${state.patientName}</div></div>
+                        <div class="info-row"><div class="label">Ngày sinh</div><div class="value">${state.patientDob}</div></div>
+                        <div class="info-row"><div class="label">Nguồn quét</div><div class="value">${state.scanMethod || "Chưa quét"}</div></div>
+                        <div class="info-row"><div class="label">Loại khám</div><div class="value">${flowTitle()}</div></div>
+                        <div class="info-row"><div class="label">Dịch vụ</div><div class="value">${state.selectedService?.name || "-"}</div></div>
+                        <div class="info-row"><div class="label">Phòng khám</div><div class="value">${state.roomName || "-"}</div></div>
+                        <div class="info-row"><div class="label">Địa chỉ</div><div class="value">${state.roomAddress || "-"}</div></div>
+                        <div class="info-row"><div class="label">Thời gian dự kiến</div><div class="value">${state.expectedTime || "-"}</div></div>
+                        <div class="info-row"><div class="label">Trạng thái thanh toán</div><div class="value">${state.paymentStatus}</div></div>
+                        <div class="info-row"><div class="label">Số tiền thanh toán</div><div class="value">${state.paymentAmount > 0 && state.paymentStatus === "Đã thanh toán" ? money(state.paymentAmount) : state.paymentAmount > 0 ? "Chưa xác nhận" : "Không phát sinh"}</div></div>
+                      </div>
+                      ${paymentBadge()}
+                    </div>
+                    <div>
+                      <div class="mini-qr"><div class="qr-corner"></div></div>
+                      <div class="small-note" style="text-align:right">QR theo dõi hành trình khám</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="action-row no-print">
+                <button class="btn btn-primary" onclick="window.print()">🖨️ In phiếu</button>
+                <button class="btn btn-soft" onclick="goHome()">Về trang chủ</button>
+              </div>
+            </div>
+          </section>
+          <aside class="side-panel no-print"><div class="side-body">${summaryPanel()}</div></aside>
+        </div>
+      `;
+    }
+
+    function render() {
+      switch (state.route) {
+        case "home": app.innerHTML = homeView(); break;
+        case "service-select": app.innerHTML = serviceSelectView(); break;
+        case "customer-input": app.innerHTML = customerInputView(); break;
+        case "referral-input": app.innerHTML = referralInputView(); break;
+        case "referral-confirm": app.innerHTML = referralConfirmView(); break;
+        case "revisit-input": app.innerHTML = revisitInputView(); break;
+        case "revisit-confirm": app.innerHTML = revisitConfirmView(); break;
+        case "confirm-booking": app.innerHTML = confirmBookingView(); break;
+        case "payment": app.innerHTML = paymentView(); break;
+        case "success": app.innerHTML = successView(); break;
+        default: app.innerHTML = homeView(); break;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
